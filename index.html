@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganpati Web Solutions - AI Magic</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #FFD700; --blue: #00E5FF; --bg: #020205; --wa: #25D366; --pink: #FF007F; }
+        body, html { margin: 0; padding: 0; background: var(--bg); color: white; font-family: 'Roboto', sans-serif; overflow: hidden; height: 100vh; }
+        
+        #nebula { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; background: radial-gradient(circle at center, #0d1b2a 0%, #020205 100%); }
+        footer { position: fixed; bottom: 0; width: 100%; background: rgba(0,0,0,0.9); color: var(--gold); text-align: center; padding: 10px 0; border-top: 2px solid var(--gold); z-index: 1000; font-size: 11px; }
+
+        .screen { display: none; height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; overflow-y: auto; }
+        .active { display: flex; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .glass { background: rgba(15, 15, 25, 0.98); padding: 20px; border-radius: 20px; border: 1px solid var(--gold); width: 100%; max-width: 650px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+        button { cursor: pointer; border: none; font-weight: bold; border-radius: 8px; padding: 12px 20px; background: var(--gold); color: black; font-family: 'Orbitron'; margin: 5px; transition: 0.3s; }
+        button:hover { transform: scale(1.03); box-shadow: 0 0 15px var(--gold); }
+        input, textarea { width: 100%; padding: 12px; margin: 8px 0; background: #000; color: white; border: 1px solid #333; border-radius: 8px; box-sizing: border-box; }
+
+        /* 3D CUBE ENGINE */
+        .stage-3d { width: 200px; height: 200px; perspective: 1000px; margin: 50px auto; }
+        .cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; animation: rotateCube 15s infinite linear; }
+        .face { position: absolute; width: 200px; height: 200px; border: 2px solid var(--blue); background: rgba(0,229,255,0.1); display: flex; align-items: center; justify-content: center; overflow: hidden; font-family: 'Orbitron'; color: var(--blue); }
+        .face img { width: 100%; height: 100%; object-fit: cover; }
+
+        .front  { transform: translateZ(100px); }
+        .back   { transform: rotateY(180deg) translateZ(100px); }
+        .right  { transform: rotateY(90deg) translateZ(100px); }
+        .left   { transform: rotateY(-90deg) translateZ(100px); }
+        .top    { transform: rotateX(90deg) translateZ(100px); }
+        .bottom { transform: rotateX(-90deg) translateZ(100px); }
+
+        @keyframes rotateCube {
+            from { transform: rotateX(0deg) rotateY(0deg); }
+            to { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        /* LOG TABLE */
+        .log-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 11px; color: #ccc; }
+        .log-table th { background: #111; color: var(--gold); padding: 10px; border: 1px solid #333; text-align: left; }
+        .log-table td { padding: 8px; border: 1px solid #222; }
+
+        .overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.98); z-index: 2000; align-items:center; justify-content:center; }
+        
+        #card-wrap { width: 480px; height: 270px; background: linear-gradient(135deg, #0f0c29, #302b63); border: 4px solid var(--gold); border-radius: 15px; position: relative; overflow: hidden; display: flex; align-items: center; padding: 20px; box-sizing: border-box; }
+        .hw-overlay { position: absolute; width:100%; height:100%; top:0; left:0; background: url('https://www.transparenttextures.com/patterns/circuit-board.png'); opacity: 0.2; }
+    </style>
+</head>
+<body onload="initApp()">
+
+    <div id="nebula"></div>
+    <footer>© 2026 Ganpati Web Solutions | Mr. Anshu Triwedi | 8210422848</footer>
+
+    <section id="sc-start" class="screen active">
+        <h1 style="color:var(--gold); font-family:'Orbitron';">GANPATI WEB SOLUTIONS</h1>
+        <div style="width:120px; height:120px; border: 3px solid var(--gold); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:20px; cursor:pointer;" onclick="showScreen('sc-reg')">
+            <img id="p-start" src="ganpati.jpg" style="width:110px; height:110px; border-radius:50%; object-fit:cover;">
+        </div>
+        <button onclick="showScreen('sc-reg')">LAUNCH SYSTEM</button>
+    </section>
+
+    <section id="sc-reg" class="screen">
+        <div class="glass">
+            <h2 style="color:var(--gold)">Identity Check</h2>
+            <input type="text" id="reg-name" placeholder="User Name">
+            <input type="date" id="reg-dob" onchange="calcAge()">
+            <p id="age-show" style="color:var(--blue); font-weight:bold;">Age: 0</p>
+            <button style="width:100%" onclick="startTimer()">VERIFY & PROCEED</button>
+        </div>
+    </section>
+
+    <div id="sc-timer" class="overlay">
+        <div class="glass" style="text-align:center;">
+            <h3 style="color:var(--blue)">Decrypting AI Modules...</h3>
+            <div id="count" style="font-size:70px; color:var(--gold); margin:20px;">30</div>
+            <button id="dash-btn" style="display:none; width:100%" onclick="goDash()">ENTER COMMAND HUB</button>
+        </div>
+    </div>
+
+    <section id="sc-dash" class="screen">
+        <h2 style="color:var(--gold); font-family:'Orbitron';">COMMAND HUB</h2>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; width:100%; max-width:420px;">
+            <button onclick="showScreen('sc-bulk')">Bulk Dispatch</button>
+            <button onclick="showScreen('sc-3d')">3D Cube Gallery</button>
+            <button onclick="showScreen('sc-card')">Business ID</button>
+            <button onclick="window.open('https://www.google.com/maps', '_blank')">Live Map</button>
+            <button style="grid-column: span 2; background:var(--blue); color:black;" onclick="openAdmin()">Admin Master</button>
+        </div>
+    </section>
+
+    <section id="sc-bulk" class="screen">
+        <div class="glass">
+            <h3 style="color:var(--wa)">Smart CRM Magic</h3>
+            <input type="text" id="target-num" placeholder="WhatsApp No (e.g. 918210422848)">
+            
+            <div style="background:#0a0a0a; padding:15px; border-radius:10px; margin-bottom:10px; text-align:left; border-left:4px solid var(--gold);">
+                <p style="margin:0 0 10px 0; font-size:12px;"><strong>Phase 1: Initial Hook</strong></p>
+                <button style="width:100%; background:var(--wa); color:white;" onclick="dispatch('HOOK')">SEND WELCOME HOOK</button>
+            </div>
+
+            <div style="background:#0a0a0a; padding:15px; border-radius:10px; text-align:left; border-left:4px solid var(--blue);">
+                <p style="margin:0 0 10px 0; font-size:12px;"><strong>Phase 2: Response Trigger</strong></p>
+                <button style="width:47%; background:var(--blue); color:black;" onclick="dispatch('YES')">USER TYPED YES</button>
+                <button style="width:47%; background:var(--pink); color:white;" onclick="dispatch('NO')">USER TYPED NO</button>
+            </div>
+            <button style="width:100%; background:none; border:1px solid #444; color:white; margin-top:15px;" onclick="showScreen('sc-dash')">BACK</button>
+        </div>
+    </section>
+
+    <section id="sc-3d" class="screen">
+        <h2 style="color:var(--blue); font-family:'Orbitron';">3D ASSET CUBE</h2>
+        <div class="stage-3d">
+            <div class="cube" id="cube-container">
+                <div class="face front">FRONT</div>
+                <div class="face back">BACK</div>
+                <div class="face right">RIGHT</div>
+                <div class="face left">LEFT</div>
+                <div class="face top">TOP</div>
+                <div class="face bottom">BOTTOM</div>
+            </div>
+        </div>
+        <button style="margin-top:20px;" onclick="showScreen('sc-dash')">BACK TO HUB</button>
+    </section>
+
+    <section id="sc-card" class="screen">
+        <div class="glass">
+            <div id="card-wrap">
+                <div class="hw-overlay"></div>
+                <div style="width:110px; height:140px; border:2px solid var(--gold); border-radius:8px; overflow:hidden; z-index:2;">
+                    <img id="p-card" src="ganpati.jpg" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+                <div style="margin-left:20px; z-index:2; text-align:left;">
+                    <div id="c-shop" style="color:var(--gold); font-family:'Orbitron'; font-size:14px; font-weight:bold;">GANPATI WEB SOLUTIONS</div>
+                    <div style="font-size:22px; font-weight:bold; margin:5px 0;">Anshu Triwedi</div>
+                    <div style="font-size:10px; color:var(--blue);">ENGINEER & TECH SPECIALIST</div>
+                    <div style="font-size:11px; margin-top:15px;">📞 +91 8210422848</div>
+                    <div style="font-size:11px;">📍 Jamshedpur, Jharkhand</div>
+                </div>
+            </div>
+            <button style="width:100%; margin-top:15px;" onclick="showScreen('sc-dash')">BACK</button>
+        </div>
+    </section>
+
+    <div id="sc-admin-auth" class="overlay">
+        <div class="glass" style="max-width:320px; text-align:center;">
+            <h3 style="color:var(--gold)">Secure Access</h3>
+            <input type="password" id="adm-pin" placeholder="Enter PIN">
+            <button style="width:100%" onclick="checkAdm()">UNLOCK</button>
+            <button style="width:100%; background:none; color:white;" onclick="closeOverlay()">CANCEL</button>
+        </div>
+    </div>
+
+    <section id="sc-admin" class="screen">
+        <div class="glass" style="max-height:85vh; overflow-y:auto; text-align:left;">
+            <h2 style="color:var(--blue); text-align:center;">Master Control Panel</h2>
+            <label>Profile Photo:</label> <input type="file" onchange="syncP(this)">
+            
+            <div style="background: rgba(255,215,0,0.05); padding: 15px; border-radius: 10px; border: 1px dashed var(--gold); margin: 10px 0;">
+                <label style="color: var(--gold);">Cube Multi-Upload (Select 6 images):</label> 
+                <input type="file" id="multi-cube" multiple accept="image/*" onchange="syncCube(this)">
+                <small style="color: #888; display: block; margin-top: 5px;">Tip: Hold Ctrl/Cmd to select multiple files at once.</small>
+            </div>
+
+            <label>Shop Name:</label> <input type="text" id="adm-shop">
+            <button style="width:100%" onclick="saveAdm()">UPDATE DATA</button>
+            
+            <h3 style="color:var(--gold); margin-top:20px;">Contact Activity Log</h3>
+            <div style="overflow-x:auto;">
+                <table class="log-table">
+                    <thead><tr><th>Number</th><th>Type</th><th>Time</th></tr></thead>
+                    <tbody id="log-body"></tbody>
+                </table>
+            </div>
+            <button style="width:100%; background:var(--pink); color:white; margin-top:10px;" onclick="clearLogs()">WIPE LOGS</button>
+            <button style="width:100%; margin-top:10px; background:none; border:1px solid #444; color:white;" onclick="showScreen('sc-dash')">EXIT ADMIN</button>
+        </div>
+    </section>
+
+    <script>
+        const MSG = {
+            HOOK: `Welcome to Ganpati Web Solutions. This is Mr. Anshu Triwedi from Ganpati Web Solutions. How can I help you? If you are interested in our business type YES.`,
+            YES: `Ganpati Web Solutions, Near Hanuman Mandir, Behind Vijaya Garden, Moharda, Vijaya Garden, Baridih, Jamshedpur, Jharkhand 831017. All items are available. Check Google Maps for daily offers. Ganpati Web Solutions Shop is available next to Anushka Berger Centre. Recharge Photo to Photo here Photo Studio & Scanning Project Work AI Model AI Gadget & AI Website & Apps Laptop Repair & Cell Mobile & Charger Battery Various Cables & Various Speakers & All Type of Animation Even Birthday Celebration & Party & Wedding Anniversary 3D Cards are available. Even Aadhar Correction Update and PAN Card Update and Correction and Ration Card Update and Correction is also available. Money transfer and many other mobile accessories and many other AI products are available. There is also a facility to fill old new game songs. Xerox Color Xerox Printing and downloading of PAN Card, Aadhar Card and Ration Card, even mail ID work is done. It sells computer accessories, earphones & headphones 🎧 and mobiles. Card reader and OTG cable and glasses also available. Mobile back cover and tempered glass of any mobile is available. thank you so much. The shop opening timings are from 8:00 am to 8:00 pm. Open daily at night and even in the afternoon. Even any function or program or any event is present then complete preparation is done for the function program or any event anywhere can contact on given contact number 8210422848, it is whatsapp as well as calling number. Mr. Anshu Trivedi from Ganpati Web Solutions.`,
+            NO: `Thank you for calling Ganpanti Web Solutions. Have a nice day.`
+        };
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function calcAge() {
+            const dob = new Date(document.getElementById('reg-dob').value);
+            document.getElementById('age-show').innerText = `Age: ${new Date().getFullYear() - dob.getFullYear() || 0}`;
+        }
+
+        function startTimer() {
+            document.getElementById('sc-timer').style.display = 'flex';
+            let c = 30;
+            const t = setInterval(() => {
+                c--; document.getElementById('count').innerText = c;
+                if(c<=0) { clearInterval(t); document.getElementById('count').style.display='none'; document.getElementById('dash-btn').style.display='block'; }
+            }, 1000);
+        }
+
+        function goDash() { document.getElementById('sc-timer').style.display = 'none'; showScreen('sc-dash'); }
+
+        function dispatch(type) {
+            const num = document.getElementById('target-num').value.replace(/\D/g, '');
+            if(!num) return alert("Enter valid number");
+            let logs = JSON.parse(localStorage.getItem('v41_logs') || '[]');
+            logs.unshift({ num, type, time: new Date().toLocaleTimeString() });
+            localStorage.setItem('v41_logs', JSON.stringify(logs));
+            renderLogs();
+            window.open(`https://wa.me/${num}?text=${encodeURIComponent(MSG[type])}`, '_blank');
+        }
+
+        function renderLogs() {
+            const logs = JSON.parse(localStorage.getItem('v41_logs') || '[]');
+            document.getElementById('log-body').innerHTML = logs.map(l => `<tr><td>${l.num}</td><td>${l.type}</td><td>${l.time}</td></tr>`).join('');
+        }
+
+        function clearLogs() { if(confirm("Clear history?")) { localStorage.removeItem('v41_logs'); renderLogs(); } }
+
+        function openAdmin() { document.getElementById('sc-admin-auth').style.display = 'flex'; }
+        function closeOverlay() { document.getElementById('sc-admin-auth').style.display = 'none'; }
+        function checkAdm() {
+            if(document.getElementById('adm-pin').value === 'Dhriti@12345') { closeOverlay(); showScreen('sc-admin'); renderLogs(); }
+            else alert("DENIED");
+        }
+
+        function syncP(input) {
+            if(input.files[0]) {
+                const r = new FileReader();
+                r.onload = (e) => { document.getElementById('p-start').src = e.target.result; document.getElementById('p-card').src = e.target.result; localStorage.setItem('v41_main', e.target.result); };
+                r.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // UPDATED MULTI-FILE LOGIC
+        function syncCube(input) {
+            const files = Array.from(input.files).slice(0, 6);
+            if (files.length === 0) return;
+            
+            const urls = [];
+            let processed = 0;
+
+            files.forEach((file, index) => {
+                const r = new FileReader();
+                r.onload = (e) => {
+                    urls[index] = e.target.result; // Keep original selection order
+                    processed++;
+                    if(processed === files.length) {
+                        applyCube(urls);
+                        localStorage.setItem('v41_cube', JSON.stringify(urls));
+                    }
+                };
+                r.readAsDataURL(file);
+            });
+        }
+
+        function applyCube(urls) {
+            const faces = document.querySelectorAll('.face');
+            urls.forEach((u, i) => { 
+                if(faces[i]) faces[i].innerHTML = `<img src="${u}">`; 
+            });
+        }
+
+        function saveAdm() {
+            const s = document.getElementById('adm-shop').value;
+            if(s) { document.getElementById('c-shop').innerText = s; localStorage.setItem('v41_shop', s); }
+            alert("Data Synced Successfully!");
+        }
+
+        function initApp() {
+            const m = localStorage.getItem('v41_main'), c = localStorage.getItem('v41_cube'), s = localStorage.getItem('v41_shop');
+            if(m) { document.getElementById('p-start').src = m; document.getElementById('p-card').src = m; }
+            if(c) applyCube(JSON.parse(c));
+            if(s) document.getElementById('c-shop').innerText = s;
+            renderLogs();
+        }
+    </script>
+</body>
+</html>
